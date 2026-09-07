@@ -1,0 +1,31 @@
+name: HRMS CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Check runner
+        run: |
+          echo "Running on:"
+          hostname
+          echo "Current user:"
+          whoami
+
+      - name: Check Docker
+        run: |
+          docker --version
+          docker info
+
+      - name: Show project files
+        run: |
+          pwd
+          find . -maxdepth 3 -type f
