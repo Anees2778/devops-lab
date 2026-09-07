@@ -5,27 +5,65 @@ on:
     branches:
       - main
 
+  pull_request:
+    branches:
+      - main
+
 jobs:
-  test:
+  build-and-test:
+
     runs-on: self-hosted
 
     steps:
+
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Check runner
+      - name: Show environment
         run: |
-          echo "Running on:"
+          echo "Hostname:"
           hostname
-          echo "Current user:"
+
+          echo "User:"
           whoami
 
-      - name: Check Docker
-        run: |
+          echo "Docker version:"
           docker --version
-          docker info
 
-      - name: Show project files
+      - name: Build Docker image
         run: |
-          pwd
-          find . -maxdepth 3 -type f
+          docker build \
+            -t hrms-app:${{ github.sha }} \
+            ./app
+
+      - name: Run test container
+        run: |
+          docker rm -f hrms-ci-test 2>/dev/null || true
+
+          docker run -d \
+            --name hrms-ci-test \
+            -p 18080:8080 \
+            hrms-app:${{ github.sha }}
+
+      - name: Wait for application
+        run: |
+          sleep 5
+
+      - name: Test application
+        run: |
+          curl -f http://127.0.0.1:18080/
+
+      - name: Show container logs
+        if: failure()
+        run: |
+          docker logs hrms-ci-test || true
+
+      - name: Cleanup test container
+        if: always()
+        run: |
+          docker rm -f hrms-ci-test || true
+
+      - name: Cleanup test image
+        if: always()
+        run: |
+          docker rmi hrms-app:${{ github.sha }} || true
