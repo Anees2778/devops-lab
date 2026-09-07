@@ -1,0 +1,13 @@
+[web]
+webserver ansible_host=192.168.56.102
+
+[app]
+appserver ansible_host=192.168.56.103
+
+[db]
+dbserver ansible_host=192.168.56.104
+
+[all_servers:children]
+web
+app
+db
