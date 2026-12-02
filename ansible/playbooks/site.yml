@@ -2,6 +2,7 @@
 - name: Check all infrastructure servers
   hosts: all
   gather_facts: yes
+  become: true
 
   tasks:
 
